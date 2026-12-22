@@ -124,10 +124,22 @@ if [ "$MODE" = "feature" ]; then
         exit 0
     fi
 
+    # Inherit the calling pi session's model: pi injects PI_PROVIDER, PI_MODEL
+    # and PI_REASONING_LEVEL into commands run by its shell tool, so a handoff
+    # started from a pi session pins the new window to that exact model.
+    # Outside a pi session the vars are unset and the default applies.
+    MODEL_FLAG=""
+    if [ -n "${PI_PROVIDER:-}" ] && [ -n "${PI_MODEL:-}" ]; then
+        MODEL_FLAG="--model ${PI_PROVIDER}/${PI_MODEL}"
+        if [ -n "${PI_REASONING_LEVEL:-}" ]; then
+            MODEL_FLAG="$MODEL_FLAG --thinking ${PI_REASONING_LEVEL}"
+        fi
+    fi
+
     if [ -f "$WORKTREE/TASK.md" ]; then
-        WINDOW_CMD="pi @TASK.md 'TASK.md (attached) is your task briefing: goal, context and done-when. Follow the repo agent docs for conventions: install dependencies, apply per-worktree port offsets if documented, then carry out the task. Work only inside this worktree.'"
+        WINDOW_CMD="pi ${MODEL_FLAG} @TASK.md 'TASK.md (attached) is your task briefing: goal, context and done-when. Follow the repo agent docs for conventions: install dependencies, apply per-worktree port offsets if documented, then carry out the task. Work only inside this worktree.'"
     else
-        WINDOW_CMD="pi"
+        WINDOW_CMD="pi ${MODEL_FLAG}"
     fi
 
     if tmux new-window -d -n "$NAME" -c "$WORKTREE" "$WINDOW_CMD" >/dev/null 2>&1; then
