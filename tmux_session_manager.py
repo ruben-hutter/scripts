@@ -222,7 +222,7 @@ def go_to_remote(host: str) -> None:
     if not HOST_PATTERN.fullmatch(host):
         return
     if not host_up(host):
-        notify(f"📡 {host} unreachable (VPN up?)")
+        notify(f"📡 {host} unreachable")
         return
     if os.environ.get("TMUX"):
         # The tmux server parents this window, so it survives the popup closing.
